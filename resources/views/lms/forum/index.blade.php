@@ -2,6 +2,25 @@
 
 @section('content')
 
+<div
+    x-data="{
+        showModalEditForum: false,
+        editForumAction: '',
+        editForumPesan: '',
+        editForumHasFile: false,
+        editForumFileName: '',
+        editForumFileUrl: '',
+        bukaModalEditForum(action, pesan, hasFile, fileName, fileUrl) {
+            this.editForumAction = action;
+            this.editForumPesan = pesan;
+            this.editForumHasFile = hasFile;
+            this.editForumFileName = fileName;
+            this.editForumFileUrl = fileUrl;
+            this.showModalEditForum = true;
+        }
+    }"
+>
+
 <div class="page-header">
     Forum Diskusi - {{ $pengampu->mataKuliah->kode ?? '' }} {{ $pengampu->mataKuliah->nama ?? '' }}
 </div>
@@ -41,7 +60,14 @@
 
                         <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9;">
                             @if(Auth::id() === $post->user_id && $post->isWithinTimeLimit(30))
-                                <a href="{{ route('lms.forum.edit', [$pengampu->id, $post->id]) }}" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;">Edit</a>
+                                <button type="button" class="btn btn-secondary btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;"
+                                    @click="bukaModalEditForum(
+                                        '{{ route('lms.forum.update', [$pengampu->id, $post->id]) }}',
+                                        {{ json_encode($post->pesan) }},
+                                        {{ $post->file_path ? 'true' : 'false' }},
+                                        '{{ $post->file_path ? basename($post->file_path) : '' }}',
+                                        '{{ $post->file_path ? route('lms.file', ['forum', $post->id]) : '' }}'
+                                    )">Edit</button>
                             @endif
                             @if(! $post->user?->isMahasiswa() && $post->isWithinTimeLimit(30))
                                 <form action="{{ route('lms.forum.destroy', [$pengampu->id, $post->id]) }}" method="POST" onsubmit="return confirm('Hapus pesan ini? Semua balasan terkait juga ikut terhapus.');">
@@ -65,7 +91,14 @@
                                             <div style="font-size: 0.8rem; color: #475569; margin-top: 0.15rem; white-space: pre-wrap;">{!! linkify($reply->pesan) !!}</div>
                                             <div style="display: flex; gap: 0.5rem; margin-top: 0.4rem;">
                                                 @if(Auth::id() === $reply->user_id && $reply->isWithinTimeLimit(30))
-                                                    <a href="{{ route('lms.forum.edit', [$pengampu->id, $reply->id]) }}" class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.5rem; font-size: 0.7rem;">Edit</a>
+                                                    <button type="button" class="btn btn-secondary btn-sm" style="padding: 0.1rem 0.5rem; font-size: 0.7rem;"
+                                                        @click="bukaModalEditForum(
+                                                            '{{ route('lms.forum.update', [$pengampu->id, $reply->id]) }}',
+                                                            {{ json_encode($reply->pesan) }},
+                                                            {{ $reply->file_path ? 'true' : 'false' }},
+                                                            '{{ $reply->file_path ? basename($reply->file_path) : '' }}',
+                                                            '{{ $reply->file_path ? route('lms.file', ['forum', $reply->id]) : '' }}'
+                                                        )">Edit</button>
                                                 @endif
                                                 @if(! $reply->user?->isMahasiswa() && $reply->isWithinTimeLimit(30))
                                                     <form action="{{ route('lms.forum.destroy', [$pengampu->id, $reply->id]) }}" method="POST" onsubmit="return confirm('Hapus balasan ini?');">
@@ -124,5 +157,46 @@
         </form>
     </div>
 </div>
+
+{{-- Modal Edit Forum --}}
+<div x-show="showModalEditForum" x-cloak style="position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 1rem;" @click.self="showModalEditForum = false">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.45);"></div>
+    <div style="position: relative; background: #fff; border-radius: 14px; width: 100%; max-width: 540px; padding: 1.75rem; box-shadow: 0 20px 60px rgba(0,0,0,0.18);">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+            <h3 style="font-size: 1rem; font-weight: 700; margin: 0;">Edit Pesan</h3>
+            <button type="button" @click="showModalEditForum = false" style="background: none; border: none; cursor: pointer; color: #94a3b8; padding: 0.25rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <form :action="editForumAction" method="POST" enctype="multipart/form-data">
+            @csrf
+            @method('PATCH')
+            <div class="form-group">
+                <label class="form-label">Pesan <span style="color: #dc2626;">*</span></label>
+                <textarea name="pesan" class="form-textarea" style="min-height: 120px;" required x-model="editForumPesan"></textarea>
+            </div>
+            <div x-show="editForumHasFile" style="margin-bottom: 1rem; padding: 0.75rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; display: flex; align-items: center; gap: 0.75rem;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+                <div style="flex: 1; min-width: 0;">
+                    <div style="font-size: 0.8rem; font-weight: 600; color: #15803d;" x-text="editForumFileName"></div>
+                    <a :href="editForumFileUrl" target="_blank" style="font-size: 0.72rem; color: #16a34a;">Lihat file saat ini</a>
+                </div>
+                <label style="display: flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; color: #dc2626; cursor: pointer;">
+                    <input type="checkbox" name="hapus_file" value="1"> Hapus file
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="form-label" x-text="editForumHasFile ? 'Ganti File (opsional)' : 'Lampiran File (opsional)'"></label>
+                <input type="file" name="file" class="form-input">
+            </div>
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem;">
+                <button type="button" @click="showModalEditForum = false" class="btn btn-secondary">Batal</button>
+                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+</div>{{-- /x-data wrapper --}}
 
 @endsection

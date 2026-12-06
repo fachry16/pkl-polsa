@@ -37,11 +37,14 @@
                 </div>
             @endif
             <div class="form-group">
-                <label class="form-label">Upload File</label>
-                <input type="file" name="file" class="form-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar,.mp4,.jpg,.png">
-                @if($materi->file_path)
-                    <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #64748b;">File saat ini: <x-file-link :file="$materi->file_path" :nama="$materi->file_name" :href="route('lms.file', ['materi', $materi->id])" /></div>
+                <label class="form-label">{{ $materi->effective_file_path ? 'Ganti File Lampiran (Opsional)' : 'Upload File Lampiran' }}</label>
+                @if($materi->effective_file_path)
+                    <div style="margin-bottom: 0.5rem; font-size: 0.8rem; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.6rem 0.8rem;">
+                        <span style="font-weight: 600; color: #475569; display: block; margin-bottom: 0.35rem;">File saat ini:</span>
+                        <x-file-link :file="$materi->effective_file_path" :nama="$materi->file_name" :href="route('lms.file', ['materi', $materi->id])" />
+                    </div>
                 @endif
+                <input type="file" name="file" class="form-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar,.mp4,.jpg,.png">
                 @error('file') <div class="form-error">{{ $message }}</div> @enderror
             </div>
             <button type="submit" class="btn btn-primary">Simpan Perubahan</button>

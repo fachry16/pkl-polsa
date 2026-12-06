@@ -105,7 +105,7 @@ class LmsForumController extends Controller
 
         $diskusi->update($data);
 
-        return redirect()->route('lms.forum.index', $pengampu->id)->with('toast_success', 'Pesan berhasil diperbarui.');
+        return back()->with('toast_success', 'Pesan berhasil diperbarui.');
     }
 
     public function destroy(Pengampu $pengampu, LmsForumDiskusi $diskusi)

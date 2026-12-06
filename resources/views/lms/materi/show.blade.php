@@ -19,9 +19,14 @@
             <div style="flex: 1;">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
                     <h1 style="font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0;">{{ $materi->judul }}</h1>
-                    @if($materi->canBeModified())
+                    @if(Auth::user()->isAdmin() || (Auth::user()->dosen && $pengampu->dosen_id === Auth::user()->dosen->id))
                         <div style="display: flex; gap: 0.5rem;">
-                            <a href="{{ route('mata-kuliah.rps.index', $pengampu->mata_kuliah_id) }}" class="btn btn-secondary btn-sm">Perbarui di RPS</a>
+                            @if($materi->canBeModified())
+                                <a href="{{ route('lms.materi.edit', [$pengampu->id, $materi->id]) }}" class="btn btn-primary btn-sm">Edit Materi</a>
+                            @endif
+                            @if($materi->rpsPertemuan && $pengampu->mataKuliah?->rps)
+                                <a href="{{ route('rps.pertemuan.edit', [$pengampu->mataKuliah->rps->id, $materi->rps_pertemuan_id]) }}" class="btn btn-secondary btn-sm">Kelola di RPS</a>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -31,7 +36,7 @@
                     <span>{{ $materi->created_at->format('d M Y, H:i') }}</span>
                     @if($materi->rpsPertemuan)
                         &middot;
-                        <span style="background: #f1f5f9; color: #475569; padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: 600;">Pertemuan {{ $materi->rpsPertemuan->minggu_ke }}</span>
+                        <span style="background: #f1f5f9; color: #475569; padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: 600;">Pertemuan {{ $materi->rpsPertemuan->minggu ?? $materi->rpsPertemuan->minggu_ke }}</span>
                     @endif
                 </div>
 
@@ -41,10 +46,18 @@
                 @endif
 
                 {{-- File Lampiran --}}
-                @if($materi->file_path)
+                @if($materi->effective_file_path)
                     <div style="margin-top: 1.5rem; border-top: 1px solid #f1f5f9; padding-top: 1rem;">
                         <div style="font-size: 0.8rem; font-weight: 600; color: #64748b; margin-bottom: 0.5rem;">Lampiran Materi:</div>
-                        <x-file-link :file="$materi->file_path" :nama="$materi->file_name" :href="route('lms.file', ['materi', $materi->id])" />
+                        <x-file-link :file="$materi->effective_file_path" :nama="$materi->file_name" :href="route('lms.file', ['materi', $materi->id])" />
+                    </div>
+                @endif
+
+                {{-- Catatan / Link Tambahan --}}
+                @if($materi->rpsPertemuan?->link_materi)
+                    <div style="margin-top: 1.5rem; border-top: 1px solid #f1f5f9; padding-top: 1rem;">
+                        <div style="font-size: 0.8rem; font-weight: 600; color: #64748b; margin-bottom: 0.5rem;">Catatan / Referensi:</div>
+                        <div style="font-size: 0.85rem; color: #334155; line-height: 1.6; word-break: break-word;">{!! linkify($materi->rpsPertemuan->link_materi) !!}</div>
                     </div>
                 @endif
             </div>

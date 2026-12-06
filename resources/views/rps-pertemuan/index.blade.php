@@ -103,11 +103,9 @@
                         </a>
 
                         <button type="button"
-                                class="btn btn-success btn-sm"
+                                class="btn {{ $pertemuan->file_materi ? 'btn-secondary' : 'btn-success' }} btn-sm"
                                 onclick="openUploadMateri(@js($pertemuan))">
-
-                            Upload Materi
-
+                            {{ $pertemuan->file_materi ? 'Kelola Materi' : 'Upload Materi' }}
                         </button>
 
                         <x-confirm
@@ -174,7 +172,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (fileNotice) {
             if (pertemuan.file_materi) {
                 fileNotice.style.display = 'block';
-                fileNotice.innerText = 'File materi akan diganti.';
+                fileNotice.style.color = '#15803d';
+                fileNotice.innerText = 'File saat ini: ' + (pertemuan.file_materi_nama || 'File Materi Terunggah') + ' (Unggah file baru jika ingin mengganti).';
             } else {
                 fileNotice.style.display = 'none';
             }

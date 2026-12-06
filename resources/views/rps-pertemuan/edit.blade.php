@@ -162,16 +162,44 @@
 
         <label class="form-label">File Materi (Lampiran)</label>
 
+        @if($pertemuan->file_materi)
+            <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 0.6rem; min-width: 0;">
+                    <div style="width: 2rem; height: 2rem; border-radius: 6px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                    </div>
+                    <div style="min-width: 0;">
+                        <div style="font-size: 0.82rem; font-weight: 600; color: #166534; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px;">
+                            {{ $pertemuan->file_materi_nama ?: 'File Materi Terunggah' }}
+                        </div>
+                        <span style="font-size: 0.72rem; color: #15803d;">Tersimpan & tersinkron ke LMS</span>
+                    </div>
+                </div>
+                <a href="{{ route('rps.pertemuan.file', [$rps->id, $pertemuan->id]) }}" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.65rem;">
+                    Buka / Unduh File
+                </a>
+            </div>
+            <label class="form-label" style="font-size: 0.8rem; color: #64748b; margin-top: 0.5rem;">Unggah file baru untuk mengganti file di atas (kosongkan jika tetap):</label>
+        @endif
+
         <input type="file"
                name="file"
                class="form-input w-full">
-        @if($pertemuan->file_materi)
-            <div style="font-size: 0.75rem; color: #16a34a; margin-top: 0.25rem;">
-                File saat ini: <a href="{{ route('rps.pertemuan.file', [$rps->id, $pertemuan->id]) }}" target="_blank" style="text-decoration: underline;">{{ $pertemuan->file_materi_nama ?: 'Unduh Materi' }}</a>
-            </div>
-        @else
+        @if(! $pertemuan->file_materi)
             <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Format PDF, DOC, XLS, PPT, ZIP, gambar (maks 50 MB)</div>
         @endif
+
+    </div>
+
+    <div class="form-group">
+
+        <label class="form-label">Catatan / Link Pembelajaran Tambahan</label>
+
+        <textarea name="link_materi"
+                  class="form-textarea w-full"
+                  rows="3"
+                  placeholder="Contoh: https://www.youtube.com/watch?v=... atau tautan referensi tambahan">{{ old('link_materi', $pertemuan->link_materi) }}</textarea>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Opsional. Tautan video kuliah atau materi daring pelengkap pertemuan.</div>
 
     </div>
 

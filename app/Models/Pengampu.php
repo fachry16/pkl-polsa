@@ -76,6 +76,11 @@ class Pengampu extends Model
         return $this->hasOne(Assessment::class);
     }
 
+    public function portfolio()
+    {
+        return $this->hasOne(CoursePortfolio::class);
+    }
+
     public function instrumenCpmk()
     {
         return $this->hasMany(LmsInstrumenCpmk::class);
@@ -129,7 +134,19 @@ class Pengampu extends Model
 
     public function getLabelKelasAttribute(): string
     {
-        return "Kelas {$this->nama_kelas}";
+        $k = $this->nama_kelas;
+        if (str_contains($k, '(')) {
+            return "Kelas {$k}";
+        }
+
+        $tipe = Krs::isKelasA($k) ? 'Pagi' : (Krs::isKelasB($k) ? 'Sore' : '');
+
+        return $tipe ? "Kelas {$k} ({$tipe})" : "Kelas {$k}";
+    }
+
+    public function getProgramStudiAttribute()
+    {
+        return $this->krs?->programStudi ?? $this->mataKuliah?->kurikulum?->programStudi;
     }
 
     public function getLabelLengkapAttribute(): string
