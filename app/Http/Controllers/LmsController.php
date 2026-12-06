@@ -47,22 +47,24 @@ class LmsController extends Controller
         $pengampus = collect();
 
         if ($user->isAdmin()) {
+            $query = Pengampu::query()
+                ->with(['mataKuliah', 'dosen.user', 'tahunAkademik'])
+                ->withCount(['lmsMateris', 'lmsTugas', 'lmsForumDiskusis']);
             if ($tahunAkademik) {
-                $pengampus = Pengampu::query()
-                    ->where('tahun_akademik_id', $tahunAkademik->id)
-                    ->with(['mataKuliah', 'dosen.user'])
-                    ->withCount(['lmsMateris', 'lmsTugas', 'lmsForumDiskusis'])
-                    ->get();
+                $query->where('tahun_akademik_id', $tahunAkademik->id);
             }
+            $pengampus = $query->orderBy('kelas')->get();
         } else {
             $dosen = $user->dosen;
 
-            if ($dosen && $tahunAkademik) {
-                $pengampus = $dosen->pengampus()
-                    ->where('tahun_akademik_id', $tahunAkademik->id)
-                    ->with(['mataKuliah', 'dosen.user'])
-                    ->withCount(['lmsMateris', 'lmsTugas', 'lmsForumDiskusis'])
-                    ->get();
+            if ($dosen) {
+                $query = $dosen->pengampus()
+                    ->with(['mataKuliah', 'dosen.user', 'tahunAkademik'])
+                    ->withCount(['lmsMateris', 'lmsTugas', 'lmsForumDiskusis']);
+                if ($tahunAkademik && $dosen->pengampus()->where('tahun_akademik_id', $tahunAkademik->id)->exists()) {
+                    $query->where('tahun_akademik_id', $tahunAkademik->id);
+                }
+                $pengampus = $query->orderBy('kelas')->get();
             }
         }
 

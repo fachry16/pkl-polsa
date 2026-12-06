@@ -13,7 +13,10 @@
 
 <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
     <div>
-        <a href="{{ route('lms.show', [$pengampu->id, 'tab' => 'presensi']) }}" class="btn btn-secondary btn-sm">Kembali ke Presensi LMS</a>
+        <button type="button" onclick="kembaliKeLms('{{ route('lms.show', [$pengampu->id, 'tab' => 'presensi']) }}')" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Kembali ke Presensi LMS
+        </button>
     </div>
     <div>
         <button onclick="window.print()" class="btn btn-primary btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;">
@@ -22,6 +25,20 @@
         </button>
     </div>
 </div>
+
+<script>
+function kembaliKeLms(fallbackUrl) {
+    if (window.opener && !window.opener.closed) {
+        window.opener.focus();
+        window.close();
+    } else {
+        window.close();
+        setTimeout(function() {
+            window.location.href = fallbackUrl;
+        }, 150);
+    }
+}
+</script>
 
 <div class="card" style="padding: 1.5rem; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.03);">
     <div style="text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 1rem; margin-bottom: 1.25rem;">

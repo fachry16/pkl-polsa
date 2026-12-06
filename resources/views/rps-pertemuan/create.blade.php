@@ -167,6 +167,18 @@
 
     </div>
 
+    <div class="form-group">
+
+        <label class="form-label">Catatan / Link Pembelajaran Tambahan</label>
+
+        <textarea name="link_materi"
+                  class="form-textarea w-full"
+                  rows="3"
+                  placeholder="Contoh: https://www.youtube.com/watch?v=... atau tautan referensi tambahan">{{ old('link_materi') }}</textarea>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">Opsional. Tautan video kuliah atau materi daring pelengkap pertemuan.</div>
+
+    </div>
+
     <div class="btn-group">
 
         <button class="btn btn-primary">

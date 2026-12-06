@@ -48,6 +48,9 @@ class LmsAbsensiController extends Controller
 
         $valid = $request->validate([
             'rps_pertemuan_id' => 'required|exists:rps_pertemuans,id',
+            'tanggal_aktual' => 'nullable|date',
+            'waktu_kuliah' => 'nullable|string|max:60',
+            'ikhtisar_materi' => 'nullable|string',
         ]);
 
         $pertemuan = RpsPertemuan::findOrFail($valid['rps_pertemuan_id']);
@@ -65,12 +68,16 @@ class LmsAbsensiController extends Controller
         $sesi = LmsSesiAbsensi::create([
             'pengampu_id' => $pengampu->id,
             'rps_pertemuan_id' => $pertemuan->id,
-            'tanggal_aktual' => now()->toDateString(),
+            'tanggal_aktual' => $request->input('tanggal_aktual') ?: now()->toDateString(),
+            'waktu_kuliah' => $request->input('waktu_kuliah') ?: '08:00 - 09:40 WIB',
+            'ikhtisar_materi' => $request->input('ikhtisar_materi') ?: $pertemuan->materi,
+            'waktu_buka' => now(),
+            'is_verified' => true,
         ]);
 
         return redirect()
             ->route('lms.absensi.show', [$pengampu->id, $sesi->id])
-            ->with('toast_success', 'Sesi presensi berhasil dibuka.');
+            ->with('toast_success', 'Sesi pertemuan berhasil ditambahkan.');
     }
 
     public function show(Pengampu $pengampu, LmsSesiAbsensi $sesi)
@@ -94,7 +101,17 @@ class LmsAbsensiController extends Controller
         $request->validate([
             'status' => 'required|array',
             'status.*' => 'required|in:hadir,sakit,izin,alpa',
+            'ikhtisar_materi' => 'nullable|string',
+            'waktu_kuliah' => 'nullable|string|max:60',
         ]);
+
+        if ($request->has('ikhtisar_materi') || $request->has('waktu_kuliah')) {
+            $sesi->update([
+                'ikhtisar_materi' => $request->input('ikhtisar_materi', $sesi->ikhtisar_materi),
+                'waktu_kuliah' => $request->input('waktu_kuliah', $sesi->waktu_kuliah),
+                'is_verified' => true,
+            ]);
+        }
 
         $mahasiswaIds = $pengampu->mahasiswas()->pluck('mahasiswas.id');
 
@@ -109,7 +126,7 @@ class LmsAbsensiController extends Controller
             );
         }
 
-        return back()->with('toast_success', 'Presensi berhasil disimpan.');
+        return back()->with('toast_success', 'Presensi dan laporan pertemuan berhasil disimpan.');
     }
 
     public function hadirSemua(Request $request, Pengampu $pengampu, LmsSesiAbsensi $sesi)
@@ -139,5 +156,45 @@ class LmsAbsensiController extends Controller
         $sesis = $pengampu->lmsSesiAbsensis()->with('absensis')->get()->keyBy('rps_pertemuan_id');
 
         return view('lms.absensi.export', compact('pengampu', 'mahasiswas', 'pertemuans', 'sesis'));
+    }
+
+    public function laporanMengajar(Pengampu $pengampu)
+    {
+        $this->authorizeRead($pengampu);
+
+        $pengampu->load('mataKuliah.kurikulum.programStudi', 'krs.programStudi', 'tahunAkademik', 'dosen.user');
+        $sesis = $pengampu->lmsSesiAbsensis()
+            ->with(['rpsPertemuan', 'absensis'])
+            ->get()
+            ->sortBy(fn ($s) => $s->rpsPertemuan?->minggu ?? 99);
+
+        return view('lms.absensi.laporan-mengajar', compact('pengampu', 'sesis'));
+    }
+
+    public function toggleVerifikasi(Pengampu $pengampu, LmsSesiAbsensi $sesi)
+    {
+        $this->authorizeWrite($pengampu);
+        abort_if($sesi->pengampu_id !== $pengampu->id, 404);
+
+        $sesi->update([
+            'is_verified' => ! $sesi->is_verified,
+        ]);
+
+        $statusText = $sesi->is_verified ? 'berhasil diverifikasi & ditandatangani' : 'batal diverifikasi';
+
+        return redirect()->route('lms.show', [$pengampu->id, 'tab' => 'laporan_mengajar'])
+            ->with('toast_success', "Pertemuan {$statusText}.");
+    }
+
+    public function destroy(Pengampu $pengampu, LmsSesiAbsensi $sesi)
+    {
+        $this->authorizeWrite($pengampu);
+        abort_if($sesi->pengampu_id !== $pengampu->id, 404);
+
+        $sesi->absensis()->delete();
+        $sesi->delete();
+
+        return redirect()->route('lms.show', [$pengampu->id, 'tab' => 'presensi'])
+            ->with('toast_success', 'Sesi pertemuan berhasil dihapus.');
     }
 }

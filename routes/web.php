@@ -7,6 +7,7 @@ use App\Http\Controllers\CplBkMkController;
 use App\Http\Controllers\CplController;
 use App\Http\Controllers\CplCpmkMkController;
 use App\Http\Controllers\CplPlController;
+use App\Http\Controllers\CoursePortfolioController;
 use App\Http\Controllers\CpmkController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DosenController;
@@ -992,6 +993,7 @@ Route::middleware(['auth', 'role:direktur'])->group(function () {
 Route::middleware(['auth'])->prefix('kelas')->name('lms.')->group(function () {
 
     Route::get('/kelas-saya', [LmsController::class, 'index'])->name('index');
+    Route::get('/portofolio-mk', [CoursePortfolioController::class, 'index'])->name('portofolio.index');
 
     Route::get('/monitor-kelas', [LmsController::class, 'monitor'])->middleware('role:admin')->name('monitor');
 
@@ -1046,9 +1048,18 @@ Route::middleware(['auth'])->prefix('kelas')->name('lms.')->group(function () {
     Route::get('/{pengampu}/absensi', [LmsAbsensiController::class, 'index'])->name('absensi.index');
     Route::post('/{pengampu}/absensi', [LmsAbsensiController::class, 'bukaSesi'])->name('absensi.buka');
     Route::get('/{pengampu}/absensi/export', [LmsAbsensiController::class, 'export'])->name('absensi.export');
+    Route::get('/{pengampu}/absensi/laporan-mengajar', [LmsAbsensiController::class, 'laporanMengajar'])->name('absensi.laporan-mengajar');
     Route::get('/{pengampu}/absensi/sesi/{sesi}', [LmsAbsensiController::class, 'show'])->name('absensi.show');
     Route::post('/{pengampu}/absensi/sesi/{sesi}', [LmsAbsensiController::class, 'simpan'])->name('absensi.store');
     Route::post('/{pengampu}/absensi/sesi/{sesi}/hadir-semua', [LmsAbsensiController::class, 'hadirSemua'])->name('absensi.hadir-semua');
+    Route::patch('/{pengampu}/absensi/sesi/{sesi}/verifikasi', [LmsAbsensiController::class, 'toggleVerifikasi'])->name('absensi.verifikasi');
+    Route::delete('/{pengampu}/absensi/sesi/{sesi}', [LmsAbsensiController::class, 'destroy'])->name('absensi.destroy');
+
+    Route::get('/{pengampu}/portofolio', [CoursePortfolioController::class, 'show'])->name('portofolio.show');
+    Route::post('/{pengampu}/portofolio/pengaturan', [CoursePortfolioController::class, 'updateSettings'])->name('portofolio.settings');
+    Route::post('/{pengampu}/portofolio/cqi', [CoursePortfolioController::class, 'updateCqi'])->name('portofolio.cqi');
+    Route::post('/{pengampu}/portofolio/ttd', [CoursePortfolioController::class, 'toggleTtd'])->name('portofolio.ttd');
+    Route::get('/{pengampu}/portofolio/cetak', [CoursePortfolioController::class, 'cetak'])->name('portofolio.cetak');
 });
 
 /* Mahasiswa LMS */

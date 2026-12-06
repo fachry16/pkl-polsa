@@ -30,14 +30,18 @@
                 <span class="nav-text">Riwayat Mengajar &amp; RPS</span>
             </a>
         @endif
-        <a href="{{ route('lms.index') }}" class="{{ request()->routeIs('lms.*') ? 'active' : '' }}" title="Kelas LMS Saya" data-title="Kelas LMS Saya">
+        <a href="{{ route('lms.portofolio.index') }}" class="{{ request()->routeIs('lms.portofolio.*') ? 'active' : '' }}" title="Portofolio MK" data-title="Portofolio MK">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <span class="nav-text">Portofolio MK</span>
+        </a>
+        <a href="{{ route('lms.index') }}" class="{{ request()->routeIs('lms.*') && !request()->routeIs('lms.portofolio.*') ? 'active' : '' }}" title="Kelas LMS Saya" data-title="Kelas LMS Saya">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
             <span class="nav-text">Kelas LMS Saya</span>
             @if($unreadLms > 0)
                 <span class="menu-badge">{{ $unreadLms > 99 ? '99+' : $unreadLms }}</span>
             @endif
         </a>
-<a href="{{ route('monitoring.kelas') }}" class="{{ request()->routeIs('monitoring.kelas') ? 'active' : '' }}" title="Monitoring Kelas" data-title="Monitoring Kelas">
+        <a href="{{ route('monitoring.kelas') }}" class="{{ request()->routeIs('monitoring.kelas') ? 'active' : '' }}" title="Monitoring Kelas" data-title="Monitoring Kelas">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
             <span class="nav-text">Monitoring Kelas</span>
         </a>

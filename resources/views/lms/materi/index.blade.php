@@ -12,32 +12,62 @@
 
 <div style="display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; align-items: start;">
 
-    {{-- Card Pengarah RPS Materi --}}
+    {{-- Form Unggah Materi LMS --}}
     <div style="background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.75rem;">
-            <h3 style="font-size: 0.95rem; font-weight: 700; margin: 0; color: #1e293b;">Manajemen Materi LMS</h3>
-            <span style="font-size: 0.7rem; background: #FFF3C4; color: #A16207; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 600;">Berbasis RPS</span>
+            <h3 style="font-size: 0.95rem; font-weight: 700; margin: 0; color: #1e293b;">Unggah Materi Baru</h3>
+            <span style="font-size: 0.7rem; background: #FFF3C4; color: #A16207; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 600;">Berbasis Pertemuan</span>
         </div>
 
-        <p style="font-size: 0.82rem; color: #475569; line-height: 1.6; margin-bottom: 1.25rem;">
-            Penyusunan modul, sub-CPMK, dan materi pembelajaran dilakukan secara terpusat melalui dokumen <strong>RPS Pertemuan Mata Kuliah</strong>.
-        </p>
+        <form action="{{ route('lms.materi.store', $pengampu->id) }}" method="POST" enctype="multipart/form-data">
+            @csrf
 
-        @if($pengampu->mataKuliah?->rps)
-            <a href="{{ route('mata-kuliah.rps.show', [$pengampu->mata_kuliah_id, $pengampu->mataKuliah->rps->id]) }}" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                Kelola Pertemuan RPS
-            </a>
-        @endif
+            <div class="form-group">
+                <label class="form-label">Judul Materi <span style="color: #dc2626;">*</span></label>
+                <input type="text" name="judul" class="form-input" required placeholder="Contoh: Modul 1 - Pengantar Algoritma" value="{{ old('judul') }}">
+                @error('judul') <div class="form-error">{{ $message }}</div> @enderror
+            </div>
 
-        <a href="{{ route('mata-kuliah.rps.index', $pengampu->mata_kuliah_id) }}" class="btn btn-secondary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-            Buka RPS Mata Kuliah
-        </a>
+            @if($pertemuans->isNotEmpty())
+                <div class="form-group">
+                    <label class="form-label" for="lms-materi-pertemuan-select">Pertemuan RPS</label>
+                    <x-searchable-select
+                        id="lms-materi-pertemuan-select"
+                        name="rps_pertemuan_id"
+                        :options="$pertemuans->map(fn ($p) => ['value' => $p->id, 'label' => 'Minggu '.$p->minggu.' - '.\Illuminate\Support\Str::limit($p->materi ?: $p->sub_cpmk, 60)])"
+                        :value="old('rps_pertemuan_id')"
+                        placeholder="Pilih minggu pertemuan (opsional)"
+                        input-class="form-input" />
+                    @error('rps_pertemuan_id') <div class="form-error">{{ $message }}</div> @enderror
+                </div>
+            @endif
 
-        <div style="font-size: 0.75rem; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; padding: 0.75rem; border-radius: 8px; margin-top: 1.25rem; line-height: 1.5; display: flex; align-items: flex-start; gap: 0.4rem;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0A0D40" stroke-width="2" style="flex-shrink: 0; margin-top: 2px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            <span><strong>Panduan:</strong> Materi pembelajaran terhubung langsung dengan minggu pertemuan RPS mata kuliah.</span>
+            <div class="form-group">
+                <label class="form-label">Deskripsi / Petunjuk Belajar</label>
+                <textarea name="deskripsi" class="form-textarea" rows="3" placeholder="Petunjuk atau deskripsi materi untuk mahasiswa">{{ old('deskripsi') }}</textarea>
+                @error('deskripsi') <div class="form-error">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">File Materi (Lampiran)</label>
+                <input type="file" name="file" class="form-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar,.mp4,.jpg,.png">
+                <div style="font-size: 0.72rem; color: #64748b; margin-top: 0.25rem;">Format PDF, PPT, DOC, XLS, ZIP (maks 50 MB)</div>
+                @error('file') <div class="form-error">{{ $message }}</div> @enderror
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Posting Materi
+            </button>
+        </form>
+
+        <div style="border-top: 1px solid #f1f5f9; margin-top: 1.25rem; padding-top: 1rem;">
+            @if($pengampu->mataKuliah?->rps)
+                <a href="{{ route('mata-kuliah.rps.show', [$pengampu->mata_kuliah_id, $pengampu->mataKuliah->rps->id]) }}" class="btn btn-secondary btn-sm" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    Kelola Pertemuan di RPS
+                </a>
+            @endif
         </div>
     </div>
 
@@ -60,13 +90,13 @@
                         @if($materi->deskripsi)
                             <p style="font-size: 0.85rem; color: #475569; margin-top: 0.35rem; line-height: 1.6; white-space: pre-wrap;">{!! linkify($materi->deskripsi) !!}</p>
                         @endif
-                        <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; align-items: center;">
-                            @if($materi->file_path)
-                                <x-file-link :file="$materi->file_path" :nama="$materi->file_name" :href="route('lms.file', ['materi', $materi->id])" />
+                        <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; align-items: center; flex-wrap: wrap;">
+                            @if($materi->effective_file_path)
+                                <x-file-link :file="$materi->effective_file_path" :nama="$materi->file_name" :href="route('lms.file', ['materi', $materi->id])" />
                             @endif
                             <div style="margin-left: auto; display: flex; align-items: center; gap: 0.5rem;">
                                 @if($materi->canBeModified())
-                                    <a href="{{ route('mata-kuliah.rps.index', $pengampu->mata_kuliah_id) }}" class="btn btn-secondary btn-sm">Perbarui</a>
+                                    <a href="{{ route('lms.materi.edit', [$pengampu->id, $materi->id]) }}" class="btn btn-secondary btn-sm">Edit</a>
                                     <form action="{{ route('lms.materi.destroy', ['pengampu' => $pengampu->id, 'materi' => $materi->id]) }}" method="POST" style="margin: 0;">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Hapus materi ini?')">Hapus</button>

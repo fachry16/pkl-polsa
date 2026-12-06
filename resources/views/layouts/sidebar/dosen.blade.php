@@ -24,13 +24,89 @@
                 @endif
             </a>
         @endif
-        <a href="{{ route('lms.index') }}" class="{{ request()->routeIs('lms.*') ? 'active' : '' }}" title="Kelas LMS Saya" data-title="Kelas LMS Saya">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
-            <span class="nav-text">Kelas LMS Saya</span>
-            @if($unreadLms > 0)
-                <span class="menu-badge">{{ $unreadLms > 99 ? '99+' : $unreadLms }}</span>
-            @endif
+        @php
+            $dosenKelasList = auth()->user()->dosen
+                ? auth()->user()->dosen->pengampus()->with('mataKuliah')->get()->sortBy('kelas')
+                : collect();
+        @endphp
+        <a href="{{ route('lms.portofolio.index') }}" 
+           class="{{ request()->routeIs('lms.portofolio.*') ? 'active' : '' }}" 
+           title="Portofolio MK" 
+           data-title="Portofolio MK">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="nav-text">Portofolio MK</span>
         </a>
+        <div class="sidebar-lms-group {{ $dosenKelasList->isNotEmpty() ? 'has-flyout' : '' }}" 
+             x-data="{ 
+                 openLms: {{ request()->routeIs('lms.*') && !request()->routeIs('lms.portofolio.*') ? 'true' : 'false' }},
+                 flyoutOpen: false,
+                 flyoutTop: 0,
+                 openFlyout(el) {
+                     if (!sidebarOpen) {
+                         const rect = el.getBoundingClientRect();
+                         this.flyoutTop = Math.max(10, Math.min(rect.top, window.innerHeight - 340));
+                         this.flyoutOpen = true;
+                     }
+                 }
+             }" 
+             @mouseleave="flyoutOpen = false">
+            <div class="sidebar-lms-row">
+                <a href="{{ route('lms.index') }}" 
+                   class="{{ request()->routeIs('lms.index') ? 'active' : (request()->routeIs('lms.*') && !request()->routeIs('lms.portofolio.*') ? 'font-semibold' : '') }}" 
+                   title="Kelas LMS Saya" 
+                   data-title="Kelas LMS Saya"
+                   @mouseenter="openFlyout($el)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                    <span class="nav-text">Kelas LMS Saya</span>
+                    @if($unreadLms > 0)
+                        <span class="menu-badge">{{ $unreadLms > 99 ? '99+' : $unreadLms }}</span>
+                    @endif
+                </a>
+                @if($dosenKelasList->isNotEmpty())
+                    <button type="button" @click="openLms = !openLms" class="sidebar-dropdown-toggle" title="Buka/Tutup Daftar Kelas">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" :style="openLms ? 'transform: rotate(180deg);' : ''" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                @endif
+            </div>
+
+            @if($dosenKelasList->isNotEmpty())
+                {{-- Submenu biasa saat sidebar TERBUKA --}}
+                <div x-show="sidebarOpen && openLms" x-cloak class="sidebar-submenu-wrapper">
+                    @foreach($dosenKelasList as $c)
+                        <a href="{{ route('lms.show', $c->id) }}" 
+                           class="sidebar-submenu-item {{ request()->is('kelas/'.$c->id.'*') ? 'active' : '' }}"
+                           title="{{ $c->mataKuliah?->nama }} - {{ $c->kelas }}">
+                            <strong style="color: #0f172a;">{{ $c->kelas }}</strong> &middot; {{ $c->mataKuliah?->kode }}
+                        </a>
+                    @endforeach
+                </div>
+
+                {{-- Flyout popover melayang saat sidebar TERTUTUP (hover) --}}
+                <div x-show="!sidebarOpen && flyoutOpen" 
+                     x-cloak 
+                     class="sidebar-collapsed-flyout"
+                     :style="'top: ' + flyoutTop + 'px;'"
+                     @mouseenter="flyoutOpen = true"
+                     @mouseleave="flyoutOpen = false">
+                    <div class="sidebar-flyout-header">
+                        <span class="sidebar-flyout-title">Kelas LMS Saya</span>
+                        <a href="{{ route('lms.index') }}" class="sidebar-flyout-all">Lihat Semua</a>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.15rem;">
+                        @foreach($dosenKelasList as $c)
+                            <a href="{{ route('lms.show', $c->id) }}" 
+                               class="sidebar-flyout-item {{ request()->is('kelas/'.$c->id.'*') ? 'active' : '' }}"
+                               title="{{ $c->mataKuliah?->nama }}">
+                                <span class="badge-kelas">{{ $c->kelas }}</span>
+                                <span class="nama-mk">{{ $c->mataKuliah?->nama ?? $c->mataKuliah?->kode }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
 
         @if(auth()->user()->isKaprodi() && $showKaprodi)
             <div class="sidebar-section">

@@ -51,12 +51,24 @@ class LmsFileController extends Controller
     private function resolveFile(string $model, int $id): ?array
     {
         return match ($model) {
-            'materi' => $this->fromModel(
-                LmsMateri::with('rpsPertemuan')->find($id),
-                'file_path',
-                null,
-                'file_materi_nama'
-            ),
+            'materi' => (function () use ($id) {
+                $materi = LmsMateri::with('rpsPertemuan')->find($id);
+                if (! $materi) {
+                    return null;
+                }
+
+                $filePath = $materi->effective_file_path;
+                if (! $filePath) {
+                    return null;
+                }
+
+                return [
+                    'pengampu_id' => $materi->pengampu_id,
+                    'path' => $filePath,
+                    'user_id' => null,
+                    'file_name' => $materi->file_name,
+                ];
+            })(),
             'tugas' => $this->fromModel(LmsTugas::find($id), 'file_lampiran'),
             'forum' => $this->fromModel(LmsForumDiskusi::find($id), 'file_path'),
             'submission' => $this->fromModel(

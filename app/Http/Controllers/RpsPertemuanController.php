@@ -82,6 +82,7 @@ class RpsPertemuanController extends Controller
             'teknik_kriteria' => 'nullable|string',
             'metode_daring' => 'nullable|string',
             'metode_luring' => 'nullable|string',
+            'link_materi' => 'nullable|string|max:2000',
             'file' => ['nullable', 'file', 'max:51200', new LmsFileMime],
         ]);
 
@@ -98,6 +99,7 @@ class RpsPertemuanController extends Controller
             'teknik_kriteria' => $request->teknik_kriteria,
             'metode_daring' => $request->metode_daring,
             'metode_luring' => $request->metode_luring,
+            'link_materi' => $request->link_materi,
         ];
 
         if ($request->hasFile('file')) {
@@ -166,6 +168,7 @@ class RpsPertemuanController extends Controller
             'teknik_kriteria' => 'nullable|string',
             'metode_daring' => 'nullable|string',
             'metode_luring' => 'nullable|string',
+            'link_materi' => 'nullable|string|max:2000',
             'file' => ['nullable', 'file', 'max:51200', new LmsFileMime],
         ]);
 
@@ -181,6 +184,7 @@ class RpsPertemuanController extends Controller
             'teknik_kriteria' => $request->teknik_kriteria,
             'metode_daring' => $request->metode_daring,
             'metode_luring' => $request->metode_luring,
+            'link_materi' => $request->link_materi,
         ];
 
         if ($request->hasFile('file')) {
@@ -322,38 +326,35 @@ class RpsPertemuanController extends Controller
 
     private function syncToPengampu(Rps $rps, RpsPertemuan $pertemuan): void
     {
-        if (! $pertemuan->file_materi) {
-            return;
-        }
-
         $judul = $pertemuan->materi
             ?: 'Materi Minggu '.$pertemuan->minggu;
 
         $pengampus = Pengampu::where('mata_kuliah_id', $rps->mata_kuliah_id)->get();
 
         foreach ($pengampus as $pengampu) {
-            $sudahAda = LmsMateri::where('pengampu_id', $pengampu->id)
+            $existing = LmsMateri::where('pengampu_id', $pengampu->id)
                 ->where('rps_pertemuan_id', $pertemuan->id)
-                ->exists();
+                ->first();
 
-            if ($sudahAda) {
-                LmsMateri::where('pengampu_id', $pengampu->id)
-                    ->where('rps_pertemuan_id', $pertemuan->id)
-                    ->update([
-                        'judul' => $judul,
-                        'file_path' => $pertemuan->file_materi,
-                    ]);
+            if ($existing) {
+                $payload = ['judul' => $judul];
+                if ($pertemuan->file_materi) {
+                    $payload['file_path'] = $pertemuan->file_materi;
+                }
+                $existing->update($payload);
 
                 continue;
             }
 
-            LmsMateri::create([
-                'pengampu_id' => $pengampu->id,
-                'rps_pertemuan_id' => $pertemuan->id,
-                'judul' => $judul,
-                'deskripsi' => $pertemuan->sub_cpmk,
-                'file_path' => $pertemuan->file_materi,
-            ]);
+            if ($pertemuan->file_materi) {
+                LmsMateri::create([
+                    'pengampu_id' => $pengampu->id,
+                    'rps_pertemuan_id' => $pertemuan->id,
+                    'judul' => $judul,
+                    'deskripsi' => $pertemuan->sub_cpmk,
+                    'file_path' => $pertemuan->file_materi,
+                ]);
+            }
         }
     }
 }

@@ -21,6 +21,11 @@ class MataKuliah extends Model
         return $this->belongsTo(Kurikulum::class);
     }
 
+    public function getProgramStudiAttribute()
+    {
+        return $this->kurikulum?->programStudi;
+    }
+
     public function getTotalSksAttribute()
     {
         return $this->sks_teori + $this->sks_praktikum;
