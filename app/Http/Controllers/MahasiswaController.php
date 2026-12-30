@@ -26,6 +26,13 @@ class MahasiswaController extends Controller
 
         $query = Mahasiswa::with(['programStudi', 'semesterMahasiswas.tahunAkademik', 'user']);
 
+        $q = trim((string) request('cari'));
+        if ($q !== '') {
+            $query->where(fn ($w) => $w
+                ->where('nim', 'like', "%{$q}%")
+                ->orWhere('nama', 'like', "%{$q}%"));
+        }
+
         if ($user->isKaprodi() && ! $user->isAdmin()) {
             $query->where('program_studi_id', $user->dosen->program_studi_id);
         }
@@ -52,7 +59,7 @@ class MahasiswaController extends Controller
             $query->where('status', $status);
         }
 
-        $mahasiswas = $query->latest()->paginate(10);
+        $mahasiswas = $query->latest()->paginate(10)->withQueryString();
 
         $programStudis = ProgramStudi::orderBy('nama_prodi')->get();
         $angkatans = Mahasiswa::distinct()->orderBy('angkatan')->pluck('angkatan');

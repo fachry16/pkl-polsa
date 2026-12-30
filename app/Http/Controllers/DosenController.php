@@ -18,10 +18,18 @@ class DosenController extends Controller
      */
     public function index(Request $request)
     {
+        $cari = trim((string) $request->input('cari'));
+
         $dosens = Dosen::with([
             'user',
             'programStudi',
         ])
+            ->when($cari !== '', fn ($query) => $query->where(fn ($w) => $w
+                ->where('nidn', 'like', "%{$cari}%")
+                ->orWhere('nuptk', 'like', "%{$cari}%")
+                ->orWhereHas('user', fn ($u) => $u
+                    ->where('name', 'like', "%{$cari}%")
+                    ->orWhere('email', 'like', "%{$cari}%"))))
             ->when($request->program_studi_id, function ($q) use ($request) {
                 $q->where('program_studi_id', $request->program_studi_id);
             })
@@ -34,7 +42,7 @@ class DosenController extends Controller
                         });
                 });
             })
-            ->latest()->paginate(10);
+            ->latest()->paginate(10)->withQueryString();
 
         $programStudis = ProgramStudi::orderBy('nama_prodi')->get();
 

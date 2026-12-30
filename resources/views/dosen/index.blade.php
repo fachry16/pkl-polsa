@@ -115,6 +115,11 @@
 @endif
 
 <form method="GET" class="filter-card">
+    <div class="filter-group filter-search">
+        <label class="filter-label" for="dosen-cari">Cari Dosen</label>
+        <input id="dosen-cari" type="search" name="cari" value="{{ request('cari') }}" class="form-input filter-select" placeholder="Cari nama / email / NIDN / NUPTK" aria-label="Cari nama, email, NIDN, atau NUPTK dosen">
+    </div>
+
     <div class="filter-group">
         <label class="filter-label" for="dosen-filter-prodi">Program Studi</label>
         <x-searchable-select
@@ -139,8 +144,11 @@
     </div>
 
     <div class="filter-actions">
-        <button type="submit" class="btn btn-primary" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">Terapkan Filter</button>
-        <a href="{{ route('dosen.index') }}" class="btn btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">Reset</a>
+        <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Cari
+        </button>
+        <a href="{{ route('dosen.index') }}" class="btn btn-secondary">Reset</a>
     </div>
 </form>
 

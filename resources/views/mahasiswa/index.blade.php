@@ -120,6 +120,11 @@
 @endif
 
 <form method="GET" class="filter-card">
+    <div class="filter-group filter-search">
+        <label class="filter-label" for="mahasiswa-cari">Cari Mahasiswa</label>
+        <input id="mahasiswa-cari" type="search" name="cari" value="{{ request('cari') }}" class="form-input filter-select" placeholder="Cari NIM / nama" aria-label="Cari NIM atau nama mahasiswa">
+    </div>
+
     @if(auth()->user()->isAdmin())
     <div class="filter-group">
         <label class="filter-label" for="mahasiswa-filter-prodi">Program Studi</label>
@@ -180,8 +185,11 @@
     </div>
 
     <div class="filter-actions">
-        <button type="submit" class="btn btn-primary" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">Terapkan Filter</button>
-        <a href="{{ route('mahasiswa.index') }}" class="btn btn-secondary" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;">Reset</a>
+        <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.4rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            Cari
+        </button>
+        <a href="{{ route('mahasiswa.index') }}" class="btn btn-secondary">Reset</a>
     </div>
 </form>
 
