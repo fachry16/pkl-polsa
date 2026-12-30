@@ -106,6 +106,21 @@ document.querySelectorAll('table.data-table-stack').forEach((table) => {
     });
 });
 
+window.positionInfoPopover = function (pop, rect) {
+    if (!pop || !rect) return;
+    const header = document.querySelector('.global-campus-sticky-header');
+    const minTop = (header?.getBoundingClientRect().bottom ?? 0) + 8;
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - pop.offsetWidth - 8));
+    let top = rect.bottom + 8;
+    if (top + pop.offsetHeight > window.innerHeight - 8) {
+        const above = rect.top - pop.offsetHeight - 8;
+        if (above >= minTop) top = above;
+    }
+    top = Math.max(minTop, Math.min(top, window.innerHeight - pop.offsetHeight - 8));
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+};
+
 window.Alpine = Alpine;
 
 Alpine.start();

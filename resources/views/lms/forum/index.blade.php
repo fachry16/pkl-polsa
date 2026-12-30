@@ -139,7 +139,7 @@
         </div>
     </div>
 
-    <div style="background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.25rem; position: sticky; top: 1rem;">
+    <div style="background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 1.25rem; position: sticky; top: var(--sticky-offset);">
         <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 1rem;">Diskusi Baru</h3>
         <form action="{{ route('lms.forum.store', $pengampu->id) }}" method="POST" enctype="multipart/form-data">
             @csrf

@@ -299,7 +299,7 @@ window.krsSidebar = function () {
     border-radius: 8px;
     padding: 1rem;
     position: sticky;
-    top: 1rem;
+    top: var(--sticky-offset);
 }
 .krs-search {
     width: 100%;

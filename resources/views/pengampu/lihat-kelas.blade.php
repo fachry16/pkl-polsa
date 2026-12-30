@@ -110,7 +110,7 @@
 
     {{-- SIDEBAR: Semua Mahasiswa --}}
     @if(auth()->user()->isAdmin())
-    <div class="filter-card" style="margin: 0; position: sticky; top: 1rem;">
+    <div class="filter-card" style="margin: 0; position: sticky; top: var(--sticky-offset);">
 
         <h3 style="margin: 0 0 0.75rem; font-size: 1rem; font-weight: 600;">
             Tambah Mahasiswa

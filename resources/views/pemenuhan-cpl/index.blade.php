@@ -20,27 +20,10 @@
             return this.close();
         }
         this.info = { cpl, rect: el.getBoundingClientRect() };
-        this.$nextTick(() => this.position());
+        this.$nextTick(() => window.positionInfoPopover(this.$refs.popover, this.info.rect));
     },
     close() {
         this.info = null;
-    },
-    position() {
-        const pop = this.$refs.popover;
-        if (!pop || !this.info) {
-            return;
-        }
-        const rect = this.info.rect;
-        let left = rect.left;
-        let top = rect.bottom + 8;
-        if (left + pop.offsetWidth > window.innerWidth - 8) {
-            left = Math.max(8, window.innerWidth - pop.offsetWidth - 8);
-        }
-        if (top + pop.offsetHeight > window.innerHeight - 8) {
-            top = Math.max(8, rect.top - pop.offsetHeight - 8);
-        }
-        pop.style.left = left + 'px';
-        pop.style.top = top + 'px';
     }
 }">
 

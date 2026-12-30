@@ -14,6 +14,10 @@
     padding: 0;
 }
 
+:root {
+    --sticky-offset: 6.5rem;
+}
+
 html {
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
@@ -910,7 +914,7 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
     margin-left: 260px;
     width: calc(100% - 260px);
     max-width: calc(100% - 260px);
-    padding: 1.75rem 2rem;
+    padding: 0 2rem 1.75rem 2rem;
     flex: 1;
     min-height: 100vh;
     min-width: 0;
@@ -918,22 +922,21 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
     /* Jadikan main-content scroll container agar position:sticky pada header bekerja */
     height: 100vh;
     overflow-y: auto;
+    scroll-padding-top: var(--sticky-offset);
     transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1),
                 width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
                 max-width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ---------- GLOBAL CAMPUS & PROFILE HEADER (STICKY + FROSTED GLASS) ---------- */
+/* ---------- GLOBAL CAMPUS & PROFILE HEADER (STICKY) ---------- */
 .global-campus-sticky-header {
     position: sticky;
-    top: -1.75rem;
+    top: 0;
     z-index: 90;
-    margin: -1.75rem -2rem 0.3rem -2rem;
+    margin: 0 -2rem 0.3rem -2rem;
     padding: 0.25rem 2rem;
-    background: rgba(241, 245, 249, 0.75);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+    background: #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
     box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06);
 }
 
@@ -942,10 +945,8 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
     align-items: center;
     justify-content: space-between;
     padding: 0.85rem 1.25rem;
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(226, 232, 240, 0.9);
+    background: #fff;
+    border: 1px solid #e2e8f0;
     border-radius: 14px;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     flex-wrap: wrap;
@@ -1636,7 +1637,7 @@ table.data-table td .table-sub {
     top: calc(100% + 0.25rem);
     left: 0;
     right: 0;
-    z-index: 30;
+    z-index: 120;
     max-height: 15rem;
     overflow-y: auto;
     background: #fff;
@@ -1860,7 +1861,7 @@ table.data-table td .table-sub {
 /* ---------- CPMK INFO POPOVER ---------- */
 .cpmk-info-popover {
     position: fixed;
-    z-index: 60;
+    z-index: 10000;
     max-width: 300px;
     min-width: 220px;
     background: #fff;
@@ -2091,7 +2092,7 @@ table.data-table td .table-sub {
 
 .dropdown-menu {
     position: absolute;
-    z-index: 50;
+    z-index: 120;
     margin-top: 0.5rem;
     min-width: 12rem;
     background: #fff;
@@ -2986,17 +2987,25 @@ iframe {
 
 /* ---------- RESPONSIVE (MOBILE & TABLET) ---------- */
 @media (max-width: 1024px) {
+    :root {
+        --sticky-offset: 10.5rem;
+    }
+
     .main-content {
-        padding: 1.25rem 1rem;
+        padding: 0 1rem 1.25rem 1rem;
     }
 
     .global-campus-sticky-header {
-        margin: -1.25rem -1rem 0.5rem -1rem;
+        margin: 0 -1rem 0.5rem -1rem;
         padding: 0.5rem 1rem;
     }
 }
 
 @media (max-width: 768px) {
+    :root {
+        --sticky-offset: 5.5rem;
+    }
+
     .app-layout {
         flex-direction: row !important;
     }
@@ -3024,8 +3033,8 @@ iframe {
 
     .global-campus-sticky-header {
         position: sticky !important;
-        top: -0.75rem !important;
-        margin: -0.75rem -0.65rem 0.65rem -0.65rem !important;
+        top: 0 !important;
+        margin: 0 -0.65rem 0.65rem -0.65rem !important;
         padding: 0.35rem 0.5rem !important;
     }
 
@@ -3102,7 +3111,7 @@ iframe {
         margin-left: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
-        padding: 0.85rem 0.65rem 2rem 0.65rem !important;
+        padding: 0 0.65rem 2rem 0.65rem !important;
         height: 100vh !important;
         overflow-y: auto !important;
     }

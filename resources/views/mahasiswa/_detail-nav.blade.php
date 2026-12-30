@@ -4,7 +4,7 @@
     $idleStyle = 'color:#475569;';
 @endphp
 
-<aside style="width: 235px; flex-shrink: 0; position: sticky; top: 1rem;">
+<aside style="width: 235px; flex-shrink: 0; position: sticky; top: var(--sticky-offset);">
     <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);">
         <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc;">
             <div style="font-size: 0.82rem; font-weight: 700; color: #1e293b; line-height: 1.35;">{{ $mahasiswa->nama }}</div>
